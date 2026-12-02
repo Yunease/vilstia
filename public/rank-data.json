@@ -1,7 +1,7 @@
 [
   {
     "path": "/posts/技术文章/ai前沿科技/谷歌反重力登陆一直提示-further-action-is-required一招解决麻烦/",
-    "views": 2174
+    "views": 2179
   },
   {
     "path": "/posts/技术文章/从-commit-历史里赶走-claude/",
@@ -80,6 +80,10 @@
     "views": 30
   },
   {
+    "path": "/posts/技术文章/我训练出了一个属于自己的-ai/",
+    "views": 27
+  },
+  {
     "path": "/posts/杂文/我受够了vibe-coding出来而无人维护的垃圾/",
     "views": 27
   },
@@ -88,19 +92,15 @@
     "views": 27
   },
   {
-    "path": "/posts/技术文章/我训练出了一个属于自己的-ai/",
-    "views": 27
-  },
-  {
     "path": "/posts/技术文章/ai前沿科技/谷歌反重力登录一直提示-further-action-is-required一招解决麻烦/",
     "views": 25
   },
   {
-    "path": "/posts/散文/dream/after-we-take-our-leave/",
+    "path": "/posts/poetry/涧啼集/19/",
     "views": 25
   },
   {
-    "path": "/posts/poetry/涧啼集/19/",
+    "path": "/posts/散文/dream/after-we-take-our-leave/",
     "views": 25
   },
   {
@@ -112,11 +112,11 @@
     "views": 24
   },
   {
-    "path": "/posts/散文/水蒸气蛋糕/无可捉摸的水彩色雨/",
+    "path": "/posts/杂文/old/好饿好饿好饿好饿/",
     "views": 23
   },
   {
-    "path": "/posts/杂文/old/好饿好饿好饿好饿/",
+    "path": "/posts/散文/水蒸气蛋糕/无可捉摸的水彩色雨/",
     "views": 23
   },
   {
@@ -140,11 +140,11 @@
     "views": 20
   },
   {
-    "path": "/posts/日记本/洋红电磁波/2026-11/22/",
+    "path": "/posts/技术文章/计算机编码/",
     "views": 19
   },
   {
-    "path": "/posts/技术文章/计算机编码/",
+    "path": "/posts/日记本/洋红电磁波/2026-11/22/",
     "views": 19
   },
   {
@@ -152,7 +152,7 @@
     "views": 19
   },
   {
-    "path": "/posts/段子/孔乙己/",
+    "path": "/posts/散文/如星空般深蓝/零六蓝与殇也迭暮/",
     "views": 18
   },
   {
@@ -160,23 +160,23 @@
     "views": 18
   },
   {
-    "path": "/posts/散文/如星空般深蓝/零六蓝与殇也迭暮/",
-    "views": 18
-  },
-  {
     "path": "/posts/散文/水蒸气蛋糕/夜落/",
     "views": 18
   },
   {
-    "path": "/posts/散文/水蒸气蛋糕/深海恐惧症/",
-    "views": 17
+    "path": "/posts/段子/孔乙己/",
+    "views": 18
   },
   {
     "path": "/posts/杂文/acgn杂谈/人类衰退之后/",
     "views": 17
   },
   {
-    "path": "/posts/poetry/中学时/灯水巷/",
+    "path": "/posts/散文/水蒸气蛋糕/深海恐惧症/",
+    "views": 17
+  },
+  {
+    "path": "/posts/散文/如星空般深蓝/十四蓝与晦析斜汀/",
     "views": 16
   },
   {
@@ -184,11 +184,11 @@
     "views": 16
   },
   {
-    "path": "/posts/poetry/涧啼集/17/",
+    "path": "/posts/poetry/中学时/灯水巷/",
     "views": 16
   },
   {
-    "path": "/posts/散文/如星空般深蓝/十四蓝与晦析斜汀/",
+    "path": "/posts/poetry/涧啼集/17/",
     "views": 16
   },
   {
@@ -212,15 +212,7 @@
     "views": 15
   },
   {
-    "path": "/posts/学习笔记/物理/day1/",
-    "views": 14
-  },
-  {
     "path": "/posts/杂文/acgn杂谈/我想成为你的眼泪/",
-    "views": 14
-  },
-  {
-    "path": "/posts/学习笔记/react/快速复习/",
     "views": 14
   },
   {
@@ -232,11 +224,27 @@
     "views": 14
   },
   {
+    "path": "/posts/学习笔记/物理/day1/",
+    "views": 14
+  },
+  {
     "path": "/posts/散文/dream/东京半日游/",
     "views": 14
   },
   {
+    "path": "/posts/学习笔记/react/快速复习/",
+    "views": 14
+  },
+  {
+    "path": "/posts/学习笔记/数据库/mysql锁概念讲解/",
+    "views": 13
+  },
+  {
     "path": "/posts/poetry/江城子终劳/",
+    "views": 13
+  },
+  {
+    "path": "/posts/poetry/涧啼集/9/",
     "views": 13
   },
   {
@@ -245,14 +253,6 @@
   },
   {
     "path": "/posts/学习笔记/english/day6/",
-    "views": 13
-  },
-  {
-    "path": "/posts/poetry/涧啼集/9/",
-    "views": 13
-  },
-  {
-    "path": "/posts/学习笔记/数据库/mysql锁概念讲解/",
     "views": 13
   },
   {
@@ -268,15 +268,11 @@
     "views": 13
   },
   {
-    "path": "/posts/日记本/樱排/本子/h1/312/",
-    "views": 12
-  },
-  {
-    "path": "/posts/散文/水蒸气蛋糕/焚烧荒原的思恋/",
-    "views": 12
-  },
-  {
     "path": "/posts/日记本/洋红电磁波/2026-11/-1/",
+    "views": 12
+  },
+  {
+    "path": "/posts/日记本/樱排/本子/h1/312/",
     "views": 12
   },
   {
@@ -284,15 +280,15 @@
     "views": 12
   },
   {
-    "path": "/posts/散文/如星空般深蓝/十八蓝与叶浪潮波/",
-    "views": 12
-  },
-  {
     "path": "/posts/同人文/全世界空洞骑士水平下降/18/",
     "views": 12
   },
   {
-    "path": "/posts/同人文/全世界空洞骑士水平下降/15/",
+    "path": "/posts/散文/如星空般深蓝/十八蓝与叶浪潮波/",
+    "views": 12
+  },
+  {
+    "path": "/posts/散文/水蒸气蛋糕/焚烧荒原的思恋/",
     "views": 12
   },
   {
@@ -324,11 +320,11 @@
     "views": 12
   },
   {
-    "path": "/posts/poetry/涧啼集/15/",
-    "views": 11
+    "path": "/posts/同人文/全世界空洞骑士水平下降/15/",
+    "views": 12
   },
   {
-    "path": "/posts/学习笔记/english/英语语法/名词/",
+    "path": "/posts/poetry/涧啼集/15/",
     "views": 11
   },
   {
@@ -340,11 +336,11 @@
     "views": 11
   },
   {
-    "path": "/posts/学习笔记/计算机网络/期末试卷2的复习/",
+    "path": "/posts/学习笔记/english/英语语法/名词/",
     "views": 11
   },
   {
-    "path": "/posts/段子/左乐打虎/",
+    "path": "/posts/学习笔记/计算机网络/期末试卷2的复习/",
     "views": 11
   },
   {
@@ -380,7 +376,7 @@
     "views": 11
   },
   {
-    "path": "/posts/技术文章/开源软件推荐系列/暂定/",
+    "path": "/posts/段子/左乐打虎/",
     "views": 11
   },
   {
@@ -388,15 +384,23 @@
     "views": 11
   },
   {
+    "path": "/posts/技术文章/开源软件推荐系列/暂定/",
+    "views": 11
+  },
+  {
     "path": "/posts/杂文/实习日志/我恨抽烟的/",
     "views": 11
   },
   {
-    "path": "/posts/poetry/中学时/如果我不曾见过太阳-个人翻译/",
+    "path": "/posts/段子/山东师范大学规则怪谈/",
     "views": 10
   },
   {
     "path": "/posts/心之轨迹/旅行见闻/第三节--阿罗拉的繁忙假日风情小吃和冰果的兼职冒险/#main-content",
+    "views": 10
+  },
+  {
+    "path": "/posts/poetry/中学时/如果我不曾见过太阳-个人翻译/",
     "views": 10
   },
   {
@@ -440,10 +444,6 @@
     "views": 10
   },
   {
-    "path": "/posts/段子/山东师范大学规则怪谈/",
-    "views": 10
-  },
-  {
     "path": "/posts/poetry/中学时/繁花艳丽/",
     "views": 10
   },
@@ -484,6 +484,10 @@
     "views": 10
   },
   {
+    "path": "/posts/杂文/acgn杂谈/熊出没逆转时空/",
+    "views": 9
+  },
+  {
     "path": "/posts/poetry/涧啼集/10/",
     "views": 9
   },
@@ -504,7 +508,7 @@
     "views": 9
   },
   {
-    "path": "/posts/杂文/acgn杂谈/熊出没逆转时空/",
+    "path": "/posts/学习笔记/计算机网络/期末试卷3的复习/",
     "views": 9
   },
   {
@@ -552,7 +556,7 @@
     "views": 9
   },
   {
-    "path": "/posts/学习笔记/计算机网络/期末试卷3的复习/",
+    "path": "/posts/学习笔记/信息技术教学论/总复习/",
     "views": 9
   },
   {
@@ -572,6 +576,10 @@
     "views": 8
   },
   {
+    "path": "/posts/学习笔记/其他/矿物与岩石图鉴--摘录笔记/",
+    "views": 8
+  },
+  {
     "path": "/posts/poetry/虫壳/",
     "views": 8
   },
@@ -581,10 +589,6 @@
   },
   {
     "path": "/posts/poetry/涧啼集/2/",
-    "views": 8
-  },
-  {
-    "path": "/posts/学习笔记/其他/矿物与岩石图鉴--摘录笔记/",
     "views": 8
   },
   {
@@ -636,7 +640,7 @@
     "views": 8
   },
   {
-    "path": "/posts/学习笔记/信息技术教学论/总复习/",
+    "path": "/posts/散文/dream/站在海面上/",
     "views": 8
   },
   {
@@ -713,10 +717,6 @@
   },
   {
     "path": "/posts/poetry/中学时/以终年不息的北风为誓/",
-    "views": 8
-  },
-  {
-    "path": "/posts/散文/dream/站在海面上/",
     "views": 8
   },
   {

@@ -18,12 +18,14 @@ export const siteConfig: SiteConfig = {
 		"樟庭徊路，琴泠与Vilstia的数字花园。在代码与文字之间徘徊，记录技术探索、文学创作、AI 实验，以及生命旅途中留下的思考与痕迹。",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
-		hue: 125, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
+		// hue: 125, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
+		hue: 300,
 		fixed: false, // Hide the theme color picker for visitors
 	},
 	banner: {
 		enable: true,
-		src: "assets/images/topImg.webp", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
+		// src: "assets/images/topImg.webp", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
+		src: "assets/images/topimage_2.jpg",
 		position: "center", // Equivalent to object-position, only supports 'top', 'center', 'bottom'. 'center' by default
 		credit: {
 			enable: true, // Display the credit text of the banner image
@@ -77,9 +79,12 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/qinlin.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
-	name: "琴泠 - Lumina Qin",
-	bio: "浮生两起千斤梦 怅思尤作归离恨",
+	// avatar: "assets/images/qinlin.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
+	avatar: "assets/images/vilstia.png",
+	// name: "琴泠 - Lumina Qin",
+	name: "Vilstia",
+	// bio: "浮生两起千斤梦 怅思尤作归离恨",
+	bio: "雪灯烛颤幽吟起 死去枯骸换面皮",
 	links: [
 		{
 			name: "BiliBili",

@@ -149,3 +149,10 @@ export type InclusionConfig = {
 	description?: string;
 	icon?: string;
 };
+
+export type ContactConfig = {
+	label: string;
+	value: string;
+	url?: string;
+	note?: string;
+};

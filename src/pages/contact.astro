@@ -1,0 +1,85 @@
+---
+import { contactConfig } from "../config";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+
+const contacts = contactConfig;
+
+function isExternalLink(rawUrl: string): boolean {
+	return rawUrl.startsWith("http://") || rawUrl.startsWith("https://");
+}
+---
+
+<MainGridLayout
+	title="联系我们"
+	description="获取个人联系方式，欢迎通过以下渠道联系或交流。"
+>
+	<div class="flex flex-col gap-4">
+		<!-- 页面说明区域：需要调整说明文本时，直接修改此处即可，与 config.ts 解耦 -->
+		<div class="card-base p-6 onload-animation">
+			<h1 class="text-3xl font-bold text-[var(--primary)] mb-3">联系我们</h1>
+			<p class="text-neutral-700 dark:text-white/80 leading-relaxed">
+				我想可能会有人给我发邮件！这很好玩，我喜欢笔友。试着通过邮件和我分享你的有趣故事吧。
+			</p>
+			<p class="text-neutral-700 dark:text-white/80 leading-relaxed mt-1">
+				本站的留言板在 <a href="/messages" class="text-[var(--primary)] hover:underline">访讯留志</a> 页面。
+			</p>
+		</div>
+
+		{contacts.length > 0 ? (
+			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+				{contacts.map((item) => {
+					const hasUrl = Boolean(item.url);
+					const external = item.url ? isExternalLink(item.url) : false;
+					const Tag = hasUrl ? "a" : "div";
+					return (
+						<Tag
+							{...(hasUrl
+								? {
+										href: item.url,
+										target: external ? "_blank" : undefined,
+										rel: external ? "noopener noreferrer" : undefined,
+									}
+								: {})}
+							class:list={[
+								"card-base flex flex-col justify-between p-5 onload-animation",
+								hasUrl && "group hover:bg-[var(--btn-card-bg-hover)]",
+							]}
+						>
+							<div>
+								<div class="flex items-center justify-between gap-2">
+									<span class="text-xs font-semibold tracking-wide text-[var(--primary)]">
+										{item.label}
+									</span>
+									{hasUrl && (
+										<span class="text-xs text-black/25 transition group-hover:text-[var(--primary)] dark:text-white/25">
+											↗
+										</span>
+									)}
+								</div>
+								<p
+									class:list={[
+										"mt-2 break-all text-lg font-bold text-black/85 dark:text-white/90",
+										hasUrl && "transition group-hover:text-[var(--primary)]",
+									]}
+								>
+									{item.value}
+								</p>
+							</div>
+							{item.note && (
+								<p class="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+									{item.note}
+								</p>
+							)}
+						</Tag>
+					);
+				})}
+			</div>
+		) : (
+			<div class="card-base p-10 text-center onload-animation">
+				<p class="text-neutral-500 dark:text-neutral-400">
+					暂未配置联系方式。
+				</p>
+			</div>
+		)}
+	</div>
+</MainGridLayout>

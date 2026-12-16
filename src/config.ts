@@ -1,4 +1,5 @@
 import type {
+	ContactConfig,
 	ExpressiveCodeConfig,
 	FriendConfig,
 	InclusionConfig,
@@ -240,5 +241,36 @@ export const inclusionConfig: InclusionConfig[] = [
 	// 	url: "https://example.com/",
 	// 	description: "一句话介绍这个站点。",
 	// 	icon: "material-symbols:link-rounded",
+	// },
+];
+
+// 「联系我们」页面：个人联系方式配置（页面说明文本请在 src/pages/contact.astro 中修改）。
+// 新增联系方式时直接在这里追加条目即可，无需配置图标。
+export const contactConfig: ContactConfig[] = [
+	{
+		label: "邮箱",
+		value: "298246974@qq.com",
+		url: "mailto:298246974@qq.com",
+	},
+	{
+		label: "个人 QQ",
+		value: "298246974",
+	},
+	{
+		label: "GitHub",
+		value: "@Yunease",
+		url: "https://github.com/Yunease",
+	},
+	{
+		label: "BiliBili",
+		value: "个人主页",
+		url: "https://space.bilibili.com/3461579200792658",
+	},
+	// 示例：
+	// {
+	// 	label: "联系方式名称",
+	// 	value: "账号或地址",
+	// 	url: "https://example.com/", // 可选，填写后可点击跳转
+	// 	note: "补充说明", // 可选
 	// },
 ];

@@ -5,6 +5,16 @@ import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
+const FRIEND_ISSUE_URL =
+	"https://github.com/Yunease/vilstia/issues/new?template=04-friend_link.yml";
+
+const friendIssueExample = [
+	"网站链接：https://example.com",
+	"个人名 / 网站名：示例站点",
+	"个人签名：一句话简介或个人签名",
+	"头像链接：https://example.com/avatar.png",
+].join("\n");
+
 // 处理 URL，确保外链正确添加 https:// 前缀
 function processUrl(url: string): string {
 	if (!url) return "#";
@@ -16,7 +26,61 @@ function processUrl(url: string): string {
 ---
 
 <MainGridLayout title={i18n(I18nKey.friends)} description={i18n(I18nKey.friends)}>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+    <div class="flex flex-col">
+        <!-- 页面标题与友链投递说明（参考 RantPage.astro） -->
+        <div class="card-base p-6 mb-8 onload-animation">
+            <h1 class="text-3xl font-bold text-[var(--primary)] mb-3">
+                {i18n(I18nKey.friends)}
+            </h1>
+            <p class="text-neutral-700 dark:text-white/80 leading-relaxed">
+                这里是本站的友情链接，欢迎各位朋友与独立博客主交换友链。<br>
+            </p>
+            <p class="text-neutral-700 dark:text-white/80 leading-relaxed">
+                如需互挂自己的博客，前往 GitHub 提交一条 Issue 申请即可：
+            </p>
+            <div class="mt-4 space-y-4">
+                <div class="h-[3px] rounded-full bg-[var(--primary)]" />
+                <ul class="space-y-2 text-sm text-neutral-700 dark:text-white/80">
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] mt-1.5 flex-shrink-0" />
+                        <span>
+                            <strong class="text-black/85 dark:text-white/90">网站链接</strong>：如 <code class="px-1.5 py-0.5 rounded bg-[var(--inline-code-bg)] text-[var(--inline-code-color)] font-mono text-xs">https://example.com</code>
+                        </span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] mt-1.5 flex-shrink-0" />
+                        <span>
+                            <strong class="text-black/85 dark:text-white/90">个人名 / 网站名</strong>：显示在友链卡片上的名称
+                        </span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] mt-1.5 flex-shrink-0" />
+                        <span>
+                            <strong class="text-black/85 dark:text-white/90">个人签名</strong>：一句简介或个人签名
+                        </span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] mt-1.5 flex-shrink-0" />
+                        <span>
+                            <strong class="text-black/85 dark:text-white/90">头像链接</strong>：可直接访问的头像图片直链
+                        </span>
+                    </li>
+                </ul>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                        href={FRIEND_ISSUE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-regular gap-2 px-4 py-2.5 rounded-xl font-medium text-sm"
+                    >
+                        <Icon name="fa6-brands:github" class="text-base" />
+                        <span>提交申请</span>
+                        <Icon name="fa6-solid:arrow-up-right-from-square" class="text-xs opacity-75" />
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
         <div class="card-base z-10 px-6 py-5 relative w-full ">
             <div class="flex flex-col gap-10">
                 {friendsConfig.map((friend) => (
@@ -70,6 +134,7 @@ function processUrl(url: string): string {
                 </p>
             )}
         </div>
+    </div>
     </div>
 </MainGridLayout>
 

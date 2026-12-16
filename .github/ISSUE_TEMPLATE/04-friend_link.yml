@@ -1,0 +1,45 @@
+name: 友链申请
+description: 提交你的网站信息以申请交换友链
+title: "[友链申请]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎申请与本站交换友链！请按下方表单填写你的站点信息，提交后我会尽快查看并添加。
+  - type: input
+    id: site-url
+    attributes:
+      label: 网站链接
+      description: 你的网站完整地址（请包含 http:// 或 https://）
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: input
+    id: site-name
+    attributes:
+      label: 个人名 / 网站名
+      description: 显示在友链卡片上的名称
+      placeholder: 你的昵称或网站名称
+    validations:
+      required: true
+  - type: input
+    id: site-bio
+    attributes:
+      label: 个人签名
+      description: 一句话介绍或个人签名
+      placeholder: 一句话简介
+    validations:
+      required: true
+  - type: input
+    id: site-avatar
+    attributes:
+      label: 头像链接
+      description: 可直接访问的头像图片直链
+      placeholder: https://example.com/avatar.png
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充说明（可选）
+      description: 如有其他说明或已将本站加入友链，可以在此备注

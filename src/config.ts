@@ -81,7 +81,7 @@ export const navBarConfig: NavBarConfig = {
 
 export const profileConfig: ProfileConfig = {
 	// avatar: "assets/images/qinlin.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
-	avatar: "assets/images/vilstia.png",
+	avatar: "assets/images/vilstia_v.png",
 	// name: "琴泠 - Lumina Qin",
 	name: "Vilstia",
 	// bio: "浮生两起千斤梦 怅思尤作归离恨",

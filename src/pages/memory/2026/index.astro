@@ -1,0 +1,477 @@
+---
+import { getImage, Image } from "astro:assets";
+import { memory26, SKILL_CATEGORIES } from "@utils/memory26";
+import { absUrl, resolvePersonId } from "@utils/seo-utils";
+import { siteConfig } from "../../../config";
+import rail from "../../../assets/memory26/rail.jpg";
+import cat from "../../../assets/memory26/cat.jpg";
+import { Icon } from "astro-icon/components";
+import station from "../../../assets/memory26/station.jpg";
+import "../../../styles/memory26.css";
+
+const stats = await memory26();
+const { rows, months, categories, active, han, longest, startDay, endDay, notes } = stats;
+type Entry = (typeof rows)[number];
+const format = (n: number) => n.toLocaleString("en-US");
+const sum = (list: Entry[]) => list.reduce((s, r) => s + r.han, 0);
+const find = (title: string) => rows.find((r) => r.title === title)!;
+const note = (text: string) => rows.find((r) => r.mood && r.text.includes(text))!;
+const keywords = [
+	["尝试", "尝试学一些新东西。"],
+	["自己", "我发现对着自己撒娇很好玩"],
+	["杀戮", "杀戮是不会迎来终点的，我也是。"],
+].map(([word, excerpt]) => {
+	const matches = rows.filter((r) => r.text.includes(word));
+	const monthly = months.map(
+		(m) => matches.filter((r) => Number(r.day.slice(0, 2)) === m.month).length,
+	);
+	return { word, source: note(excerpt), count: matches.length, monthly };
+});
+const groups = (list: Entry[], key: "series" | "category" | "mood") =>
+	[...new Set(list.map((r) => r[key]).filter(Boolean))]
+		.map((name) => {
+			const entries = list.filter((r) => r[key] === name);
+			return { name, n: entries.length, han: sum(entries), entries };
+		})
+		.sort((a, b) => b.n - a.n);
+const prose = groups(
+	rows.filter((r) => r.category === "散文"),
+	"series",
+);
+const novels = groups(
+	rows.filter((r) => ["同人文", "轻小说"].includes(r.category)),
+	"series",
+);
+const skills: string[] = [...SKILL_CATEGORIES];
+const tech = rows.filter((r) => skills.includes(r.category));
+const languages: Record<string, number> = {};
+for (const r of tech)
+	for (const [k, n] of Object.entries(r.code))
+		languages[k] = (languages[k] || 0) + n;
+const moods = groups(rows, "mood");
+const letters = [
+	["隔代长辈的爱有一种苍白的沉重", "再见，奶奶，我们过年再来。"],
+	["县城的小文学家们", "我没指望每个人都有世俗的胜利，却祝福他们找到属于自己的精彩。"],
+	["10,000访问庆祝！", "不知不觉，我的网站居然也有1万的访问量了。"],
+	["日记-2026.06.26", "也许我想的太过天真了，我尝试买了滑板，但是——好痛！"],
+	["日记-2026.07.27", "夏天最好养的宠物就是——\n\n当然是小碎冰啦！"],
+	["秋招赋", "秋招季，岗位稀。笔试后，人才库。"],
+	["日记-2026.11.1", "晚上好，深圳。"],
+	["我为什么要投资、我选择了什么？", "希望多年以后再回头看时，我不至于哈哈大笑嘲笑自己。"],
+	["煮泡面", "恭喜你，掌握了煮番茄汤泡面！"],
+	["日记-2026.12.20", "接下来也请继续和我玩吧。"],
+	["恋爱空想与人之奇迹", "每个人都是独一无二的，没错。"],
+	[
+		"随手写下的功能，却让我久违地感受到，来自小孩的温暖",
+		"哥哥姐姐们你们可以把那个等级加回来吗？我昨天可认真了，好不容易才升级到4级。",
+	],
+	[
+		"2026年12月31日 今日收益",
+		"今天是2026年的最后一天，虽然今年是年底才开始投资的，但对我来说是一个很了不起的起步，意义非凡。",
+	],
+].map(([title, quote]) => {
+	const r = find(title);
+	if (!r?.text.includes(quote)) throw Error("核对原文 " + title);
+	return { r, quote };
+});
+const long = rows
+	.filter((r) => !r.mood)
+	.sort((a, b) => b.han - a.han)
+	.slice(0, 6);
+const cover = find("日记-2026.10.31");
+const topMonth = (key: "han" | "count" | "active") =>
+	months.reduce((a, b) => (a[key] > b[key] ? a : b));
+const dates = (m: number) => String(m).padStart(2, "0");
+const coverQuote = cover.text.slice(cover.text.lastIndexOf("世界很大"));
+const projects = rows.filter((r) =>
+	/初识renpy|苹物语|Pong|实习和项目复盘|MintWord|编程农场|训练出了|Moss VMina|StockArena|快捷键们|去中心化下载|计算机编码/.test(
+		r.title,
+	),
+);
+const excludedStats = new Set(["心灵碎片", "画廊", "相册"]);
+const articles = rows.filter((r) => !excludedStats.has(r.category));
+const articleHan = sum(articles);
+const featured = [
+	rows.find((r) => r.title === "东京半日游" && r.series === "叙梦协定")!,
+	find("雨过地平线的触摸"),
+];
+const openingParagraph = (text: string) =>
+	text.split(/\n{2,}/).find((p) => p.trim())?.trim() || text.trim();
+const labels = ["发布记录", "正文汉字", "心灵碎片", "发布日"];
+const seriesCount = (category: string) =>
+	rows.filter((r) => r.category === category).length;
+
+// Diary mood line chart data (rendered at build time for instant paint & zero CLS)
+const diaries = rows.filter((r) => r.category === "日记本");
+const moodPoints = diaries.map((r, i) => {
+	const raw = r.text.match(/心情指数：([+0-9]+)/)?.[1] ?? "";
+	const score = Number.parseInt(raw, 10);
+	return {
+		index: i,
+		day: r.day,
+		title: r.title,
+		raw,
+		score: Number.isFinite(score) ? score : 3,
+	};
+});
+const chartW = 560;
+const chartH = 152;
+const padL = 28;
+const padR = 14;
+const padT = 18;
+const padB = 28;
+const moodMin = Math.min(1, ...moodPoints.map((p) => p.score));
+const moodMax = Math.max(5, ...moodPoints.map((p) => p.score));
+const plotW = chartW - padL - padR;
+const plotH = chartH - padT - padB;
+const ptX = (i: number) =>
+	padL + (moodPoints.length > 1 ? (i / (moodPoints.length - 1)) * plotW : plotW / 2);
+const ptY = (score: number) =>
+	padT + (1 - (score - moodMin) / Math.max(1, moodMax - moodMin)) * plotH;
+const polyline = moodPoints
+	.map((p, i) => `${ptX(i).toFixed(1)},${ptY(p.score).toFixed(1)}`)
+	.join(" ");
+const areaPath =
+	moodPoints.length > 1
+		? `M ${ptX(0).toFixed(1)},${(padT + plotH).toFixed(1)} L ${moodPoints
+				.map((p, i) => `${ptX(i).toFixed(1)},${ptY(p.score).toFixed(1)}`)
+				.join(" L ")} L ${ptX(moodPoints.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+		: "";
+const moodGrid = Array.from(
+	{ length: moodMax - moodMin + 1 },
+	(_, i) => moodMin + i,
+);
+
+// SEO metadata & structured data
+const pageTitle = "2026 年度总结 | 樟庭徊路";
+const pageDescription = `樟庭徊路 2026 年度总结：从青州到深圳，共记录 ${rows.length} 份创作与生活切片、${active} 个发布日、${format(han)} 字正文，涵盖散文、诗歌、同人文、轻小说、学习笔记、技术文章、心灵碎片与洋红电磁波日记。`;
+const canonicalUrl = absUrl(Astro.site, "/memory/2026/");
+const homeUrl = absUrl(Astro.site, "/");
+const memoryUrl = absUrl(Astro.site, "/memory/");
+const ogImageAsset = await getImage({
+	src: station,
+	width: 1067,
+	height: 560,
+	fit: "cover",
+	format: "jpeg",
+	quality: 82,
+});
+const ogImageUrl = absUrl(Astro.site, ogImageAsset.src);
+const personId = await resolvePersonId(Astro.site);
+const lastDayIso = `2026-${rows[rows.length - 1].day}`;
+const firstDayIso = `2026-${rows[0].day}`;
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "CollectionPage",
+			"@id": `${canonicalUrl}#webpage`,
+			url: canonicalUrl,
+			name: pageTitle,
+			description: pageDescription,
+			inLanguage: "zh-CN",
+			datePublished: `${firstDayIso}T00:00:00+08:00`,
+			dateModified: `${lastDayIso}T23:59:59+08:00`,
+			isPartOf: { "@id": `${homeUrl}#website` },
+			about: {
+				"@type": "Thing",
+				name: "2026 年度创作与生活记录",
+			},
+			author: {
+				"@type": "Person",
+				"@id": personId,
+				name: "Lumina Qin",
+				alternateName: siteConfig.articleAuthor,
+			},
+			publisher: {
+				"@type": "Person",
+				"@id": personId,
+				name: siteConfig.articleAuthor,
+			},
+			image: {
+				"@type": "ImageObject",
+				url: ogImageUrl,
+				width: 1067,
+				height: 560,
+			},
+			keywords: [
+				"2026年度总结",
+				"年度记录",
+				"樟庭徊路",
+				"Lumina Qin",
+				"琴泠",
+				"个人博客",
+				"洋红电磁波",
+				"创作统计",
+			].join(", "),
+		},
+		{
+			"@type": "BreadcrumbList",
+			"@id": `${canonicalUrl}#breadcrumb`,
+			itemListElement: [
+				{
+					"@type": "ListItem",
+					position: 1,
+					name: "首页",
+					item: homeUrl,
+				},
+				{
+					"@type": "ListItem",
+					position: 2,
+					name: "年度记录",
+					item: memoryUrl,
+				},
+				{
+					"@type": "ListItem",
+					position: 3,
+					name: "2026 年度总结",
+					item: canonicalUrl,
+				},
+			],
+		},
+	],
+};
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <title>{pageTitle}</title>
+ <meta name="description" content={pageDescription}/>
+ <meta name="keywords" content="2026年度总结,年度记录,樟庭徊路,Lumina Qin,琴泠,散文,诗歌,技术笔记,洋红电磁波"/>
+ <meta name="author" content="Lumina Qin (琴泠)"/>
+ <meta name="robots" content="index, follow, max-image-preview:large"/>
+ <meta name="theme-color" content="#184c70"/>
+ <link rel="canonical" href={canonicalUrl}/>
+ <link rel="icon" href="/favicon/favicon-light-32.png"/>
+ <meta property="og:type" content="article"/>
+ <meta property="og:site_name" content={siteConfig.title}/>
+ <meta property="og:locale" content="zh_CN"/>
+ <meta property="og:title" content={pageTitle}/>
+ <meta property="og:description" content={pageDescription}/>
+ <meta property="og:url" content={canonicalUrl}/>
+ <meta property="og:image" content={ogImageUrl}/>
+ <meta property="og:image:type" content="image/jpeg"/>
+ <meta property="og:image:width" content="1067"/>
+ <meta property="og:image:height" content="560"/>
+ <meta property="og:image:alt" content="樟庭徊路 2026 年度总结封面预览"/>
+ <meta property="article:published_time" content={`${firstDayIso}T00:00:00+08:00`}/>
+ <meta property="article:modified_time" content={`${lastDayIso}T23:59:59+08:00`}/>
+ <meta property="article:author" content="Lumina Qin"/>
+ <meta name="twitter:card" content="summary_large_image"/>
+ <meta name="twitter:title" content={pageTitle}/>
+ <meta name="twitter:description" content={pageDescription}/>
+ <meta name="twitter:image" content={ogImageUrl}/>
+ <meta name="twitter:image:alt" content="樟庭徊路 2026 年度总结封面预览"/>
+ <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}></script>
+</head>
+<body data-no-swup>
+<main id="main-content">
+<div class="opening" id="top">
+<header><a href="/memory/">樟庭徊路</a><span>年度记录　/　2026</span>
+<nav aria-label="年度总结章节导航"><a href="#calendar">日历</a><a href="#words">词云</a><a href="#books">作品</a><a href="#study">学习</a><a href="#radio">短思</a><button data-open="all">全篇索引</button></nav></header>
+ <template id="link-icon"><Icon name="fa6-solid:arrow-up-right-from-square" is:inline aria-hidden="true" class="out-icon" /></template>
+<section class="cover" aria-label="2026 年度总结封面">
+ <div class="intro">
+  <small>Lumina Qin</small>
+  <h1><span>2026</span> 年度总结</h1>
+  <blockquote>{coverQuote}</blockquote>
+  <a class="source" href={cover.url}><time datetime="2026-10-31">10.31</time>　实习前夕的碎碎念</a>
+ </div>
+ <div class="album">
+  <figure class="rail">
+   <Image src={rail} alt="红兰摄影照片" widths={[360, 600]} sizes="(max-width: 700px) 70vw, 400px" format="webp" quality={80} fetchpriority="high" loading="eager" decoding="async" />
+   <figcaption>红兰　<time datetime="2026-09-07">09.07</time></figcaption>
+  </figure>
+  <figure class="cat">
+   <Image src={cat} alt="本站吉祥物 ghost cat" widths={[240, 420, 640]} sizes="(max-width: 700px) 42vw, 240px" format="webp" quality={80} loading="eager" decoding="async" />
+   <figcaption><strong>ghost cat</strong><span><time datetime="2026-08-09">08.09</time> · 本站吉祥物</span></figcaption>
+  </figure>
+  <div class="stamp" aria-hidden="true">樟庭徊路<b>2026</b>年度记录</div>
+ </div>
+</section>
+<section class="ticket" aria-label="年度概览数据">
+ <div class="route"><small>2026</small><strong>青州　—　深圳</strong></div>
+ <div><small>全年记录</small><b>{rows.length}</b> 份</div>
+ <div><small>发布日</small><b>{active}</b> 天</div>
+ <div><small>正文汉字</small><b>{format(han)}</b> 字</div>
+ <a href="#calendar">日历</a>
+</section>
+</div>
+<section class="keywords" aria-labelledby="keyword-title">
+ <h2 id="keyword-title">年度关键词</h2>
+ <div class="keyword-strip">
+  {keywords.map(({ word, source, count, monthly }) => {
+   const maxMonthly = Math.max(1, ...monthly);
+   return (
+   <div class="keyword" role="group" aria-label={word + " · " + count + " 份记录"}>
+    <button class="keyword-main" data-keyword={word} aria-label={"查看包含「" + word + "」的 " + count + " 份记录"}>
+     <span class="keyword-meta"><strong>{word}</strong><small>{count} 份 · {monthly.filter(Boolean).length} 个月</small></span>
+     <span class="keyword-quote">{source.text}</span>
+    </button>
+    <div class="keyword-months" aria-label={word + " 月度分布"}>
+     {monthly.map((n, i) => {
+      const mm = dates(i + 1);
+      const height = (2 + (24 * n) / maxMonthly).toFixed(1) + "px";
+      return n ? (
+       <button
+        type="button"
+        class="kw-bar"
+        data-keyword-month={word + "|" + mm}
+        title={`${i + 1} 月 · ${n} 份（点击筛选）`}
+        aria-label={`筛选 ${i + 1} 月包含「${word}」的 ${n} 份记录`}
+        style={{ height, opacity: 0.78 }}
+       ></button>
+      ) : (
+       <i
+        aria-hidden="true"
+        style={{ height: "2px", opacity: 0.18 }}
+       ></i>
+      );
+     })}
+    </div>
+   </div>
+   );
+  })}
+ </div>
+</section>
+<section class="chapter" id="calendar">
+ <div class="heading"><h2>01　发布日历</h2><small>{rows[0].day}　—　{rows[rows.length-1].day}</small></div>
+ <div class="facts">
+  <button data-range={startDay+":"+endDay}>最长连续发布 <b>{longest} 天</b><small>{startDay} — {endDay}</small></button>
+  <button data-month={dates(topMonth("active").month)}>发布日最多 <b>{topMonth("active").active} 天</b><small>{dates(topMonth("active").month)} 月</small></button>
+  <button data-month={dates(topMonth("count").month)}>月发布最多 <b>{topMonth("count").count} 份</b><small>{dates(topMonth("count").month)} 月</small></button>
+  <button data-month={dates(topMonth("han").month)}>月字数最多 <b>{format(topMonth("han").han)} 字</b><small>{dates(topMonth("han").month)} 月</small></button>
+ </div>
+ <div class="switch" id="metrics">{labels.map((label,i)=><button aria-pressed={i===0}>{label}</button>)}</div>
+ <div class="months">{months.map(m=><button data-month={String(m.month).padStart(2,"0")}><span style={{height:100*m.count/Math.max(...months.map(x=>x.count))+"%"}}><b>{m.count}</b></span><em>{m.month}月</em></button>)}</div>
+ <details><summary>月度明细</summary>
+ <table><caption class="sr-only">2026 年各月发布记录、正文汉字、心灵碎片与活跃发布日明细</caption><thead><tr><th>月</th>{labels.map(l=><th>{l}</th>)}</tr></thead><tbody>{months.map(m=><tr><td>{m.month}</td><td>{m.count}</td><td>{format(m.han)}</td><td>{m.notes}</td><td>{m.active}</td></tr>)}</tbody></table></details>
+</section>
+<section class="chapter" id="types">
+ <div class="heading"><h2>02　分类统计</h2><button id="article-list">{articles.length} 篇　/　{format(articleHan)} 字</button></div>
+ <div class="switch" id="ranking"><button aria-pressed="true">按篇数排序</button><button aria-pressed="false">按字数排序</button></div>
+ <div class="keys"><span>篇数占比</span><span>字数占比</span></div>
+ <div id="ranking-list"></div>
+ <div class="split longest"><div>
+ <h3>单篇字数</h3>{long.map(r=><a class="line" href={r.url}><span>{r.title}</span><b>{format(r.han)}</b></a>)}
+ </div><div class="receipt"><small>正文汉字　/　{format(articleHan)}</small><h3>等效输入时间</h3><output id="hours">{(articleHan/3600).toFixed(1)}</output> 小时
+ <label>每分钟 <output id="speed">60</output> 字<input aria-label="每分钟输入字数" type="range" min="20" max="150" step="5" value="60"/></label>
+ <small>忽略了代码段和元数据。</small></div></div>
+</section>
+<section class="chapter" id="words">
+ <div class="heading"><h2>03　词云</h2><small>正文选词　/　高频居中 · 出现次数</small></div>
+ <div id="scopes" class="switch"></div>
+ <div id="cloud" aria-live="polite"></div>
+ <form id="lookup"><input aria-label="正文检索" placeholder="检索正文" required maxlength="50"/><button>查看原文</button></form>
+</section>
+<section class="chapter" id="books">
+ <div class="heading"><h2>04　散文</h2><button data-category="散文">{seriesCount("散文")} 篇　/　{format(sum(rows.filter(r=>r.category==="散文")))} 字</button></div>
+ <blockquote class="sidenote">{note("好想印刷自己的散文集").text}　<small>{note("好想印刷自己的散文集").day}</small></blockquote>
+ <div class="books">{prose.map(({name,n,han,entries})=><button data-series={name}><small>{n} 篇　{format(han)} 字</small><h3>{name}</h3><span>{entries[0].text.split(/[。！]/)[0].slice(0,44)}</span></button>)}</div>
+ <div class="pair">{featured.map(r=><article>
+  <small>{r.day}　/　{r.series||r.category}　/　{r.han} 字</small>
+  <h3><a href={r.url}>{r.title}</a></h3>
+  <p>{openingParagraph(r.text)}</p>
+ </article>)}</div>
+</section>
+<section class="chapter" id="verse">
+ <div class="heading"><h2>05　诗与歌</h2><button data-series="涧啼集">涧啼集　{rows.filter(r=>r.series==="涧啼集").length} 首</button><button data-category="诗与歌">{seriesCount("诗与歌")} 首</button></div>
+ <div class="split"><div id="poem-list"></div><article class="poem" aria-live="polite"><small></small><h3></h3><blockquote></blockquote><a>原文</a></article></div>
+</section>
+<section class="chapter">
+ <div class="heading"><h2>06　同人文 · 轻小说</h2><small>{format(sum(rows.filter(r=>["同人文","轻小说"].includes(r.category))))} 字</small></div>
+ <div class="subjects">{["同人文","轻小说"].map(c=><button data-category={c}>{c}　{seriesCount(c)} 篇　{format(sum(rows.filter(r=>r.category===c)))} 字</button>)}</div>
+ <div class="serials">{novels.map(g=><details open><summary>{g.name}　<small>{g.n} 篇 · {format(g.han)} 字</small></summary>
+ {g.entries.map(r=><a class="line" href={r.url}><small>{r.day}</small><span>{r.title}</span><b>{format(r.han)}</b></a>)}</details>)}</div>
+ {rows.filter(r=>!r.series && !featured.some(p=>p.title===r.title) && ["同人文","轻小说"].includes(r.category)).map(r=><a class="line" href={r.url}><small>{r.day}</small><span>{r.title}</span><b>{format(r.han)}</b></a>)}
+</section>
+<section class="chapter" id="study">
+ <div class="heading"><h2>07　学习笔记 · 技术文章 · 游戏开发</h2><small>{tech.length} 篇　/　{format(sum(tech))} 字</small></div>
+ <div class="split">
+ <div>{skills.map(category=><div class="subjects"><h3><button data-category={category}>{category}　{seriesCount(category)}</button></h3>
+ {groups(tech.filter(r=>r.category===category),"series").map(g=><button data-subject={category+"|"+g.name}>{g.name} <b>{g.n}</b></button>)}</div>)}</div>
+ <div class="code"><small>代码块　/　{Object.values(languages).reduce((a,b)=>a+b,0)}</small>
+ {Object.entries(languages).sort((a,b)=>b[1]-a[1]).map(([lang,n])=><button data-lang={lang}><span>{lang}</span><i style={{width:100*n/Math.max(...Object.values(languages))+"%"}}></i><b>{n}</b></button>)}</div>
+ </div>
+ <blockquote class="quotation">{note("你是为了诗歌和散文而出生的").text}</blockquote>
+ <div class="projects">{projects.map(r=><a class="line" href={r.url}><small>{r.day}</small><span>{r.title}</span></a>)}</div>
+</section>
+<section class="chapter" id="radio">
+ <div class="heading"><h2>08　心灵碎片</h2><small>{notes} 条</small></div>
+ <div class="radio">
+  <div><div class="switch" id="stations">{["心灵碎片","冷笑话","段子","择摘拾玑"].map((c,i)=><button aria-pressed={i===0}>{c} {seriesCount(c)}</button>)}</div>
+  <div id="moods">{moods.map(g=><button data-mood={g.name}>{g.name} <b>{g.n}</b></button>)}</div>
+  <button id="radio-all">{notes} 条</button></div>
+  <div class="screen"><small id="frequency"></small><blockquote id="clip" aria-live="polite"></blockquote><div class="controls"><button>上一条</button><button>随机</button><button>下一条</button></div></div>
+ </div>
+ <div class="mood-table"><table><caption class="sr-only">短思情绪标签按月分布统计</caption><thead><tr><th>短思标签</th>{months.map(m=><th>{m.month}月</th>)}</tr></thead>
+ <tbody>{moods.map(g=><tr><th>{g.name}</th>{months.map(m=>{
+ const month=dates(m.month);
+ const n=g.entries.filter(r=>r.day.startsWith(month+"-")).length;
+ return <td>{n?<button data-slice={g.name+"|"+month} style={{backgroundColor:"rgba(125,159,176,"+(0.1+n/m.notes*0.9)+")"}}>{n}</button>:"–"}</td>
+ })}</tr>)}</tbody></table></div>
+ <div class="glass">
+  <Image src={station} alt="" aria-hidden="true" widths={[640, 1067]} sizes="(max-width: 700px) 90vw, 1075px" format="webp" quality={78} loading="lazy" decoding="async" class="glass-bg" />
+  <blockquote>{note("CPU的温度").text.split("\n")[0]}<small>09.16　/　心灵碎片</small></blockquote>
+ </div>
+</section>
+<section class="chapter">
+ <div class="heading"><h2>09　洋红电磁波</h2><button data-series="洋红电磁波">{seriesCount("日记本")} 篇日记</button></div>
+ <div class="diary">
+  <div>
+   <h3>洋红电磁波　/　心情指数</h3>
+   <figure class="mood-chart" aria-label="洋红电磁波心情指数折线图">
+    <svg viewBox={`0 0 ${chartW} ${chartH}`} role="img" aria-label={`2026年共${moodPoints.length}篇日记的心情指数变化趋势`}>
+     <title>洋红电磁波 2026 心情指数折线图</title>
+     {moodGrid.map((v) => {
+      const y = ptY(v).toFixed(1);
+      return (
+       <g class="mood-grid">
+        <line x1={padL} y1={y} x2={chartW - padR} y2={y} />
+        <text x={padL - 8} y={y} dominant-baseline="middle" text-anchor="end">+{v}</text>
+       </g>
+      );
+     })}
+     {areaPath && <path class="mood-area" d={areaPath} />}
+     <polyline class="mood-line" points={polyline} />
+     {moodPoints.map((p, i) => (
+      <g class="mood-dot" data-diary-index={i} tabindex="0" role="button" aria-label={`${p.day} 心情指数 ${p.raw}`}>
+       <title>{`${p.day} · 心情指数 ${p.raw}`}</title>
+       <circle class="hit" cx={ptX(i).toFixed(1)} cy={ptY(p.score).toFixed(1)} r="10" />
+       <circle class="dot" cx={ptX(i).toFixed(1)} cy={ptY(p.score).toFixed(1)} r="4" />
+       {(i === 0 || i === moodPoints.length - 1 || i === Math.floor(moodPoints.length / 2)) && (
+        <text class="axis-label" x={ptX(i).toFixed(1)} y={chartH - 6} text-anchor={i === 0 ? "start" : i === moodPoints.length - 1 ? "end" : "middle"}>{p.day}</text>
+       )}
+      </g>
+     ))}
+    </svg>
+   </figure>
+   <div id="diary-days"></div>
+  </div>
+  <article aria-live="polite"><small></small><p></p><a></a></article>
+ </div>
+ <h3>日记本 · 杂文 · 小厨灶时间</h3>
+ <div class="timeline">{letters.map(({r,quote})=><article><small>{r.day}　/　{r.category}</small><a href={r.url}>{r.title}</a><blockquote>{quote}</blockquote></article>)}</div>
+ <blockquote class="quotation">{find("随手写下的功能，却让我久违地感受到，来自小孩的温暖").text.split("\n").at(-1)}</blockquote>
+ <div class="subjects">{["日记本","杂文","小厨灶时间"].map(c=><button data-category={c}>{c}　{seriesCount(c)}</button>)}<button data-series="白桃汽水电台">白桃汽水电台</button><button data-series="理财观察">理财观察</button></div>
+</section>
+<section class="chapter end">
+ <div class="heading"><h2>10　全篇索引</h2><button data-open="all">{rows.length} 份</button></div>
+ <div class="tag-list">{[...new Set(rows.flatMap(r=>r.tags))].map(tag=>({tag,n:rows.filter(r=>r.tags.includes(tag)).length})).sort((a,b)=>b.n-a.n).map(({tag,n})=><button data-tag={tag}>{tag} <small>{n}</small></button>)}</div>
+ <blockquote>{find("日记-2026.05.19").text.split("\n").find(x=>x.startsWith("未来的我"))}</blockquote>
+ <a href={find("日记-2026.05.19").url}>05.19　洋红电磁波</a>
+ <!-- 年度后记由作者填写 -->
+</section>
+</main>
+<footer><a href="/memory/2025/">2025</a><a href="#top">回到封面</a></footer>
+<dialog id="index" aria-labelledby="selection"><div class="heading"><h2 id="selection"></h2><button id="close">关闭 ×</button></div>
+ <div class="filters"><input type="search" aria-label="搜索" placeholder="标题、标签、正文"/>
+ <select aria-label="分类"><option value="">全部分类</option>{categories.map(c=><option>{c}</option>)}</select>
+ <select aria-label="排序"><option>日期升序</option><option>日期降序</option><option>汉字数降序</option></select></div>
+ <p id="total" aria-live="polite"></p><div id="results"></div><button id="more">加载更多</button>
+</dialog>
+<script src="../../../utils/memory26-client.js"></script>
+</body>
+</html>

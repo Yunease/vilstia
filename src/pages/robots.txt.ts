@@ -5,15 +5,16 @@ import type { APIRoute } from "astro";
 // directive (and matching HTTP header) tells compliant crawlers
 // (Cloudflare, Mistral, and others adopting the spec) how the content
 // may be used; specific bot blocks catch the ones that ignore it.
-const robotsTxt = `# 全局:搜索引擎全部放行,禁止所有 AI 训练,允许 AI 引用(Claude 例外)
+const robotsTxt = `# 全局:搜索引擎全部放行,禁止 AI 训练,允许 AI 引用(Claude 全禁,Google-Extended 放行以兼容 Gemini App 引用)
 User-agent: *
 Content-Signal: search=yes, ai-train=no, use=reference
 Allow: /
 Disallow: /_astro/
 
-# Google: 禁止 Gemini 训练与非搜索引用(Google-Extended),Googlebot 搜索与 AI Overviews 照常
+# Google: 放行 Google-Extended 以允许 Gemini App / Vertex AI 引用（Grounding）
+# 注意：Google 目前不区分「训练」与「非搜索引用」，放行后同时允许两者
 User-agent: Google-Extended
-Disallow: /
+Allow: /
 
 # OpenAI: 禁止训练,允许搜索/引用与用户实时抓取
 User-agent: GPTBot

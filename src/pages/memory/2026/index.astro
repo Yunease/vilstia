@@ -462,7 +462,6 @@ const jsonLd = {
  <div class="tag-list">{[...new Set(rows.flatMap(r=>r.tags))].map(tag=>({tag,n:rows.filter(r=>r.tags.includes(tag)).length})).sort((a,b)=>b.n-a.n).map(({tag,n})=><button data-tag={tag}>{tag} <small>{n}</small></button>)}</div>
  <blockquote>{find("日记-2026.05.19").text.split("\n").find(x=>x.startsWith("未来的我"))}</blockquote>
  <a href={find("日记-2026.05.19").url}>05.19　洋红电磁波</a>
- <!-- 年度后记由作者填写 -->
 </section>
 </main>
 <footer><a href="/memory/2025/">2025</a><a href="#top">回到封面</a></footer>

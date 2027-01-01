@@ -1,10 +1,10 @@
 ---
 title: 炒基金谁厉害，AI vs 人类？试试 StockArena！
-tags: [金融, 投资, 博客文章，开源软件]
+tags: [金融, 投资, 博客文章, 开源软件]
 category: 杂谈
 collection: '开源软件推荐系列'
 description: 嫌传统模拟盘太理想化？我开发了开源工具 StockArena，高度还原支付宝场外基金规则（含 QDII 限购、发薪日入金、余额宝等），支持人类与 AI 同台竞技，还适配了无云电脑的纯文本存档玩法。
-published: 2026-12-13T11:51:27
+published: 2026-12-31T23:28:27
 ---
 
 # 如果给 AI 发一笔钱

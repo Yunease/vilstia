@@ -2,11 +2,9 @@
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 
 // 年度记录列表（从 2025 年开始）
-import { yearPosts } from "@utils/memory26";
-const count = (await yearPosts()).length;
 const years = [
- { year: 2026, path: "/memory/2026/", text: `世界很大，而我一点也不害怕。 · ${count} 份记录` },
- { year: 2025, path: "/memory/2025/", text: "暮灰与夕照的印痕 · 170篇文字切片与心境回声" },
+	{ year: 2026, path: "/memory/2026/", text: "世界很大，而我一点也不害怕。" },
+	{ year: 2025, path: "/memory/2025/", text: "暮灰与夕照的印痕" },
 ];
 ---
 

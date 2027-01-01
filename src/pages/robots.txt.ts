@@ -1,41 +1,61 @@
 import type { APIRoute } from "astro";
 
-// GEO policy: allow search engines and AI citation crawlers, but block
-// crawlers that scrape content for model training.  The Content-Signal
+// GEO policy: allow search engines and AI citation crawlers (except Claude),
+// while blocking all AI model training crawlers.  The Content-Signal
 // directive (and matching HTTP header) tells compliant crawlers
 // (Cloudflare, Mistral, and others adopting the spec) how the content
 // may be used; specific bot blocks catch the ones that ignore it.
-const robotsTxt = `# 全局:搜索引擎全部放行,禁止 AI 训练,允许 AI 引用
+const robotsTxt = `# 全局:搜索引擎全部放行,禁止所有 AI 训练,允许 AI 引用(Claude 例外)
 User-agent: *
 Content-Signal: search=yes, ai-train=no, use=reference
 Allow: /
 Disallow: /_astro/
 
-# Google: 训练禁,搜索照常(Googlebot 走全局规则)
+# Google: 禁止 Gemini 训练与非搜索引用(Google-Extended),Googlebot 搜索与 AI Overviews 照常
 User-agent: Google-Extended
 Disallow: /
 
-# OpenAI: GPTBot 训练禁,OAI-SearchBot 搜索/引用放行
+# OpenAI: 禁止训练,允许搜索/引用与用户实时抓取
 User-agent: GPTBot
 Disallow: /
 User-agent: OAI-SearchBot
 Allow: /
+User-agent: ChatGPT-User
+Allow: /
 
-# Anthropic Claude: 训练禁
+# Anthropic Claude: 训练、搜索/引用、用户实时抓取全部禁止
 User-agent: ClaudeBot
 Disallow: /
+User-agent: Claude-SearchBot
+Disallow: /
+User-agent: Claude-User
+Disallow: /
 
-# Apple Intelligence 训练禁
+# Apple Intelligence: 禁止训练,Siri/Spotlight 搜索走全局规则
 User-agent: Applebot-Extended
 Disallow: /
 
-# Common Crawl(被多家 AI 用作训练数据源)
-User-agent: CCBot
+# Meta: 禁止训练,允许搜索/引用与用户实时抓取
+User-agent: meta-externalagent
 Disallow: /
+User-agent: Meta-WebIndexer
+Allow: /
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+# Perplexity: 允许搜索/引用与用户实时抓取
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
 
 # DeepSeek: 允许引用,禁止训练(由 Content-Signal 声明)
 User-agent: DeepSeekBot
 Allow: /
+
+# Common Crawl(被多家 AI 用作训练数据源)
+User-agent: CCBot
+Disallow: /
 
 # 国内大模型训练爬虫: 全部禁止
 User-agent: Bytespider

@@ -24,7 +24,7 @@ const keywords = [
 	const monthly = months.map(
 		(m) => matches.filter((r) => Number(r.day.slice(0, 2)) === m.month).length,
 	);
-	return { word, source: note(excerpt), count: matches.length, monthly };
+	return { word, quote: note(excerpt)?.text ?? excerpt, count: matches.length, monthly };
 });
 const groups = (list: Entry[], key: "series" | "category" | "mood") =>
 	[...new Set(list.map((r) => r[key]).filter(Boolean))]
@@ -1878,13 +1878,13 @@ dialog .heading {
 <section class="keywords" aria-labelledby="keyword-title">
  <h2 id="keyword-title">年度关键词</h2>
  <div class="keyword-strip">
-  {keywords.map(({ word, source, count, monthly }) => {
+  {keywords.map(({ word, quote, count, monthly }) => {
    const maxMonthly = Math.max(1, ...monthly);
    return (
    <div class="keyword" role="group" aria-label={word + " · " + count + " 份记录"}>
     <button class="keyword-main" data-keyword={word} aria-label={"查看包含「" + word + "」的 " + count + " 份记录"}>
      <span class="keyword-meta"><strong>{word}</strong><small>{count} 份 · {monthly.filter(Boolean).length} 个月</small></span>
-     <span class="keyword-quote">{source.text}</span>
+     <span class="keyword-quote">{quote}</span>
     </button>
     <div class="keyword-months" aria-label={word + " 月度分布"}>
      {monthly.map((n, i) => {

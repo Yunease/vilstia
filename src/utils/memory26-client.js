@@ -349,7 +349,7 @@ async function init() {
 		const max = words[0][1];
 		const min = words[words.length - 1][1];
 		const scaleOf = (n) =>
-			max === min ? 0.7 : Math.pow((n - min) / (max - min), 1.15);
+			max === min ? 0.7 : Math.log(n / min) / Math.log(max / min);
 		const bands = buildRadialRows(words);
 		bands.forEach((band) => {
 			const rowEl = el("div");
